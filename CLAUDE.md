@@ -35,7 +35,7 @@ Vite + React, Firestore for shared results, Vercel for hosting. Code is written 
 ## Firebase
 
 With no `VITE_FIREBASE_*` set the app uses browser localStorage, where "Admin" is just a
-switch. That is for development only; nothing is shared between phones. Set all four vars
+switch. That is for development only; nothing is shared between phones. A production build refuses to run in local mode unless built with `VITE_ALLOW_LOCAL=1`, so a deploy that lost its settings shows an error, not a fake league. Set all four vars
 (`.env.example`) to use Firestore. There is no dev project: development runs in local mode, and the live config lives only in Vercel env vars, so a local server never writes to the live league unless someone copies it into `.env.local`.
 Admins are made by hand: sign in once, copy the uid from Authentication → Users, then create an `admins/{uid}` document. Deploy the app
 first and `firestore.rules` second.

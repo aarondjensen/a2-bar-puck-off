@@ -4,17 +4,18 @@ import { playoffMatchId } from "../lib/bracket.js";
 import { resultFits, validateScore } from "../lib/scoring.js";
 import { teamById } from "../lib/teams.js";
 import OddsLine from "./OddsLine.jsx";
-import { formatDate, todayYmd } from "../lib/dates.js";
+import { formatDate } from "../lib/dates.js";
 
-// The session to open on: tonight's, else the next one, else the last.
-function defaultSession() {
-  const today = todayYmd();
-  return SESSIONS.find((s) => s.date >= today)?.n ?? SESSIONS.length;
+// The session to open on: the first week the director has not finalized, so the morning
+// after a game night still opens on that night until it is finalized.
+function defaultSession(finalized) {
+  return SESSIONS.find((s) => !finalized.has(s.n))?.n ?? SESSIONS.length;
 }
 
-export default function Scores({ store, results, user, isAdmin, isMember, bracket, odds, onSignIn }) {
+export default function Scores({ store, results, user, isAdmin, isMember, bracket, odds, finalized, onSignIn }) {
   const canPost = !!user && isMember;
-  const [session, setSession] = useState(defaultSession);
+  const [picked, setSession] = useState(null);
+  const session = picked ?? defaultSession(finalized);
   const playoffs = session === 6;
   const s = SESSIONS[session - 1];
 

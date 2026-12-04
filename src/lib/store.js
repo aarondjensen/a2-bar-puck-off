@@ -28,7 +28,14 @@ const FIREBASE_KEYS = [
 
 export async function createStore() {
   const present = FIREBASE_KEYS.filter((k) => ENV[k]);
-  if (present.length === 0) return createLocalStore();
+  if (present.length === 0) {
+    // A live site with no database settings would quietly become a fake, one-device copy where
+    // "Sign in with Google" makes anyone an admin. Refuse instead; only a deliberate build allows it.
+    if (ENV.PROD && !ENV.VITE_ALLOW_LOCAL) {
+      throw new Error("This site isn't connected to its database. Please tell the league director.");
+    }
+    return createLocalStore();
+  }
   if (present.length !== FIREBASE_KEYS.length) {
     throw new Error("Set every VITE_FIREBASE_* variable or none of them.");
   }
@@ -232,10 +239,10 @@ async function createFirebaseStore() {
 
   return {
     mode: "firebase",
-    subscribe(cb) {
+    subscribe(cb, onError) {
       return fs.onSnapshot(fs.collection(db, "results"), (snap) => {
         cb(Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])));
-      });
+      }, () => onError?.());
     },
     subscribeConfig(cb) {
       return fs.onSnapshot(fs.doc(db, "config", "league"), (snap) => cb(snap.exists() ? snap.data() : null));
@@ -258,7 +265,11 @@ async function createFirebaseStore() {
         await fs.setDoc(fs.doc(db, "results", id), body(result));
         return { ok: true };
       } catch (e) {
-        return { ok: false, error: failure(e, ALREADY) };
+        if (e?.code !== "permission-denied") return { ok: false, error: failure(e) };
+        // Refused: either the match already has a score, or the person is not (or no longer) a member.
+        let taken = false;
+        try { taken = (await fs.getDoc(fs.doc(db, "results", id))).exists(); } catch { /* assume not taken */ }
+        return { ok: false, error: taken ? ALREADY : NOT_MEMBER };
       }
     },
     async override(id, result) {

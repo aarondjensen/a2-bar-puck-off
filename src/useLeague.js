@@ -27,7 +27,7 @@ export function useLeague() {
         if (!alive) return;
         setStore(s);
         off = [
-          s.subscribe(setResults),
+          s.subscribe(setResults, () => alive && setError("Can't load the league data. Reload the page.")),
           s.onAuth(setAuth),
           s.subscribeWeeks(setFinalized),
           // Applied in place before the state change so the re-render reads the new names and dates.
