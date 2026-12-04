@@ -25,7 +25,7 @@ button { font: inherit; color: inherit; }
 .tabs { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 640px; bottom: 0; display: flex; background: var(--card);
   border-top: 1px solid var(--line); gap: 2px;
   padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
-.tabs button { position: relative; flex: 1; padding: 10px 4px; border-radius: 10px; background: none; border: 0; color: var(--muted); font-weight: 600; }
+.tabs button { position: relative; flex: 1; min-width: 0; padding: 10px 4px; border-radius: 10px; background: none; border: 0; color: var(--muted); font-weight: 600; }
 .tabs button.on { color: var(--text); font-weight: 800;
   background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .tabs button.on::before { content: ""; position: absolute; top: 0; left: 18%; right: 18%; height: 3px;
@@ -141,3 +141,10 @@ details.fold[open] > summary::after { transform: rotate(-135deg); margin-top: -2
 @media (max-width: 520px) {
   .row .team:has(.odds), .matchhead .team:has(.odds) { min-height: calc(2.7em + 15px); }
 }
+.quotebox { resize: vertical; min-height: 4.5em; font-family: inherit; }
+.card.quote { padding: 12px 14px; }
+.qtext { margin: 0 0 8px; font-size: 17px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qmeta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+@media (max-width: 460px) { .tabs button { font-size: 12px; padding-left: 1px; padding-right: 1px; } }
+@media (max-width: 380px) { .tabs button { font-size: 11.5px; } }
+.tabs button.gear, .tabs button.gear:is(*) { flex: 0 0 44px; font-size: 20px; line-height: 1; }

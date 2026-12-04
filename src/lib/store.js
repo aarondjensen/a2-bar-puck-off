@@ -5,6 +5,8 @@
 //
 // store = { mode, subscribe(cb), onAuth(cb), submit(id, result), override(id, result),
 //           clear(id), signIn(email, pw), signUp(email, pw), signInGoogle(), signOut() }
+// subscribeQuotes(cb) calls back with { quotes: [{ id, text, at }] newest first, locked } (locked: not a member);
+// addQuote(text) is for members and admins, removeQuote(id) is admin-only.
 // subscribeWeeks(cb) calls back with the Set of finalized session numbers; finalizeWeek(n) and
 // reopenWeek(n) are admin-only. Standings count only finalized weeks.
 // subscribeConfig(cb) calls back with the director's saved config or null; saveConfig(cfg) is admin-only.
@@ -45,6 +47,9 @@ function createLocalStore() {
   const CODE = "sbl_code";
   const MEMBERS = "sbl_members";
   const WEEKS = "sbl_weeks";
+  const QUOTES = "sbl_quotes";
+  const quoteSubs = new Set();
+  const quotes = () => (get(QUOTES) || []).sort((a, b) => b.at - a.at);
   const weekSubs = new Set();
   const weeks = () => new Set(Object.keys(get(WEEKS) || {}).map(Number));
   const setWeek = (n, on) => {
@@ -106,6 +111,23 @@ function createLocalStore() {
       put(MEMBERS, { ...members(), [u.uid]: { email: u.email } });
       memSubs.forEach((f) => f());
       emitAuth();
+      return { ok: true };
+    },
+    subscribeQuotes(cb) {
+      const f = () => cb(session().isMember ? { quotes: quotes(), locked: false } : { quotes: [], locked: true });
+      quoteSubs.add(f); f();
+      return () => quoteSubs.delete(f);
+    },
+    async addQuote(text) {
+      if (!session().isMember) return { ok: false, error: NOT_MEMBER };
+      put(QUOTES, [...quotes(), { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text, at: Date.now(), by: session().user.uid }]);
+      quoteSubs.forEach((f) => f());
+      return { ok: true };
+    },
+    async removeQuote(id) {
+      if (!session().isAdmin) return { ok: false, error: "Admin only" };
+      put(QUOTES, quotes().filter((q) => q.id !== id));
+      quoteSubs.forEach((f) => f());
       return { ok: true };
     },
     subscribeWeeks(cb) {
@@ -266,6 +288,34 @@ async function createFirebaseStore() {
       }
       await Promise.all([...authRuns].map((f) => f()));
       return { ok: true };
+    },
+    subscribeQuotes(cb) {
+      const q = fs.query(fs.collection(db, "quotes"), fs.orderBy("at", "desc"), fs.limit(300));
+      return fs.onSnapshot(q, (snap) => {
+        cb({
+          quotes: snap.docs.map((d) => {
+            const v = d.data({ serverTimestamps: "estimate" });
+            return { id: d.id, text: v.text, at: v.at?.toMillis ? v.at.toMillis() : v.at };
+          }),
+          locked: false,
+        });
+      }, () => cb({ quotes: [], locked: true }));
+    },
+    async addQuote(text) {
+      try {
+        await fs.addDoc(fs.collection(db, "quotes"), { text, by: auth.currentUser?.uid, at: fs.serverTimestamp() });
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: failure(e, NOT_MEMBER) };
+      }
+    },
+    async removeQuote(id) {
+      try {
+        await fs.deleteDoc(fs.doc(db, "quotes", id));
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: failure(e, "Admin only") };
+      }
     },
     subscribeWeeks(cb) {
       // A Firestore listener that errors is dead for good, so retry it. Writes below also update
