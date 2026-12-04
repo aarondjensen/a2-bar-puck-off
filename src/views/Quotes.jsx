@@ -37,7 +37,7 @@ export default function Quotes({ store, user, isAdmin, isMember, onSignIn }) {
 
   return (
     <>
-      <h2 className="sub quotetitle">Tom&rsquo;s Quotes</h2>
+      <h2 className="sub quotetitle">Tom&rsquo;s Quote Board</h2>
       <form className="card form" onSubmit={add}>
         <textarea className="field quotebox" rows={3} maxLength={MAX} placeholder="What did Tom say?"
           value={text} onChange={(e) => { setText(e.target.value); setError(null); }} />

@@ -14,7 +14,7 @@ const TABS = [
   ["scores", "Scores"],
   ["standings", "Standings"],
   ["playoffs", "Playoffs"],
-  ["quotes", "Quotes"],
+  ["quotes", "TQB"],
 ];
 const ADMIN_TAB = ["admin", "Admin"];
 
