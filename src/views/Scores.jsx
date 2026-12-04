@@ -50,7 +50,7 @@ export default function Scores({ store, results, user, isAdmin, isMember, bracke
   );
 }
 
-function JoinPrompt({ store }) {
+export function JoinPrompt({ store }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);

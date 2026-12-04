@@ -5,6 +5,7 @@ import Schedule from "./views/Schedule.jsx";
 import Scores from "./views/Scores.jsx";
 import Standings from "./views/Standings.jsx";
 import Playoffs from "./views/Playoffs.jsx";
+import Quotes from "./views/Quotes.jsx";
 import Admin from "./views/Admin.jsx";
 import FinalizePrompt from "./views/FinalizePrompt.jsx";
 
@@ -13,6 +14,7 @@ const TABS = [
   ["scores", "Scores"],
   ["standings", "Standings"],
   ["playoffs", "Playoffs"],
+  ["quotes", "Quotes"],
 ];
 const ADMIN_TAB = ["admin", "Admin"];
 
@@ -61,11 +63,13 @@ export default function App() {
         {shown === "scores" && <Scores {...league} onSignIn={() => setSigningIn(true)} />}
         {shown === "standings" && <Standings {...league} />}
         {shown === "playoffs" && <Playoffs {...league} />}
+        {shown === "quotes" && <Quotes {...league} onSignIn={() => setSigningIn(true)} />}
         {shown === "admin" && <Admin key={JSON.stringify(league.config)} {...league} />}
       </main>
       <nav className="tabs">
         {tabs.map(([k, label]) => (
-          <button key={k} className={shown === k ? "on" : ""} onClick={() => go(k)}>{label}</button>
+          <button key={k} className={`${shown === k ? "on" : ""} ${k === "admin" ? "gear" : ""}`} onClick={() => go(k)}
+            aria-label={label}>{k === "admin" ? "\u2699" : label}</button>
         ))}
       </nav>
     </div>
