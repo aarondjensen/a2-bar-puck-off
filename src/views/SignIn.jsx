@@ -38,6 +38,7 @@ export default function SignIn({ store, onDone }) {
       {!creating && (
         <button type="button" className="link forgot" disabled={busy} onClick={forgot}>Forgot password?</button>
       )}
+      {error && <p className="err">{error}</p>}
       {sent && <p className="warn">Check your email for a reset link.</p>}
       <button className="btn" disabled={busy || !email || !password}>
         {creating ? "Create account" : "Sign in"}
@@ -56,7 +57,6 @@ export default function SignIn({ store, onDone }) {
         onClick={() => { setCreating((v) => !v); setError(null); }}>
         {creating ? "I have an account" : "Create account"}
       </button>
-      {error && <p className="err">{error}</p>}
     </form>
   );
 }
