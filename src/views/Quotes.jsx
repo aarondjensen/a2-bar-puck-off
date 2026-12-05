@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { formatDateTime } from "../lib/dates.js";
-import { JoinPrompt } from "./Scores.jsx";
 
 const MAX = 280;
 
-export default function Quotes({ store, user, isAdmin, isMember, onSignIn }) {
+export default function Quotes({ store, user, isAdmin, onSignIn }) {
   const [data, setData] = useState({ quotes: [], locked: false });
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [removing, setRemoving] = useState(null);
 
-  // Quotes are for league members, so listen only once the user is one (and again if that changes).
-  useEffect(() => (isMember ? store.subscribeQuotes(setData) : undefined), [store, isMember]);
+  // Quotes are for signed-in users, so listen only once there is one.
+  const uid = user?.uid;
+  useEffect(() => (uid ? store.subscribeQuotes(setData) : undefined), [store, uid]);
 
   async function add(e) {
     e.preventDefault();
@@ -33,7 +33,6 @@ export default function Quotes({ store, user, isAdmin, isMember, onSignIn }) {
   if (!user) {
     return <button className="btn signprompt" onClick={onSignIn}>Sign in to read and add quotes</button>;
   }
-  if (!isMember) return <JoinPrompt store={store} />;
 
   return (
     <>

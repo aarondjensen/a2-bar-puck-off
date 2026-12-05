@@ -5,8 +5,8 @@
 //
 // store = { mode, subscribe(cb), onAuth(cb), submit(id, result), override(id, result),
 //           clear(id), signIn(email, pw), signUp(email, pw), signInGoogle(), signOut() }
-// subscribeQuotes(cb) calls back with { quotes: [{ id, text, at }] newest first, locked } (locked: not a member);
-// addQuote(text) is for members and admins, removeQuote(id) is admin-only.
+// subscribeQuotes(cb) calls back with { quotes: [{ id, text, at }] newest first, locked } (locked: not signed in);
+// addQuote(text) is for any signed-in user, removeQuote(id) is admin-only.
 // subscribeWeeks(cb) calls back with the Set of finalized session numbers; finalizeWeek(n) and
 // reopenWeek(n) are admin-only. Standings count only finalized weeks.
 // subscribeConfig(cb) calls back with the director's saved config or null; saveConfig(cfg) is admin-only.
@@ -121,12 +121,12 @@ function createLocalStore() {
       return { ok: true };
     },
     subscribeQuotes(cb) {
-      const f = () => cb(session().isMember ? { quotes: quotes(), locked: false } : { quotes: [], locked: true });
+      const f = () => cb(session().user ? { quotes: quotes(), locked: false } : { quotes: [], locked: true });
       quoteSubs.add(f); f();
       return () => quoteSubs.delete(f);
     },
     async addQuote(text) {
-      if (!session().isMember) return { ok: false, error: NOT_MEMBER };
+      if (!session().user) return { ok: false, error: SIGN_IN_FIRST };
       put(QUOTES, [...quotes(), { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text, at: Date.now(), by: session().user.uid }]);
       quoteSubs.forEach((f) => f());
       return { ok: true };
@@ -319,7 +319,7 @@ async function createFirebaseStore() {
         await fs.addDoc(fs.collection(db, "quotes"), { text, by: auth.currentUser?.uid, at: fs.serverTimestamp() });
         return { ok: true };
       } catch (e) {
-        return { ok: false, error: failure(e, NOT_MEMBER) };
+        return { ok: false, error: failure(e, "Sign in again to post") };
       }
     },
     async removeQuote(id) {
