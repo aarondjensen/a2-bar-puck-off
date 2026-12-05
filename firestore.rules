@@ -58,11 +58,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Tom's Quotes. Only league members and admins read or add; a quote is stamped with the
+    // Tom's Quotes. Any signed-in user reads or adds; a quote is stamped with the
     // server's time and the author's uid, is never edited, and only an admin can remove one.
     match /quotes/{id} {
-      allow read: if isMember() || isAdmin();
-      allow create: if (isMember() || isAdmin())
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['text', 'by', 'at'])
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 280
