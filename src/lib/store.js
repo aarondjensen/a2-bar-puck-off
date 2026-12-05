@@ -223,14 +223,16 @@ async function createFirebaseStore() {
       case "auth/invalid-credential":
       case "auth/wrong-password":
       case "auth/user-not-found":
-        return "Wrong email or password";
+        return "Wrong email or password. New here? Tap Create account.";
+      case "auth/operation-not-allowed": return "Email sign-in is switched off. Tell TJ (Firebase → Authentication → Sign-in method).";
+      case "auth/network-request-failed": return "No connection. Try again.";
       case "auth/invalid-email": return "Enter a valid email";
       case "auth/email-already-in-use": return "That email already has an account";
       case "auth/weak-password": return "Password needs at least 6 characters";
       case "auth/too-many-requests": return "Too many tries. Wait a minute.";
       case "auth/popup-closed-by-user":
       case "auth/cancelled-popup-request": return null;
-      default: return "Could not sign in. Check your connection.";
+      default: return `Could not sign in (${e?.code || "unknown"}).`;
     }
   };
   const attempt = async (fn) => {
