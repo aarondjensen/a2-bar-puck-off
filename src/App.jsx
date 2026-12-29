@@ -8,6 +8,7 @@ import Playoffs from "./views/Playoffs.jsx";
 import Quotes from "./views/Quotes.jsx";
 import Admin from "./views/Admin.jsx";
 import FinalizePrompt from "./views/FinalizePrompt.jsx";
+import UpdateBanner from "./UpdateBanner.jsx";
 
 const TABS = [
   ["schedule", "Schedule"],
@@ -66,6 +67,7 @@ export default function App() {
         {shown === "quotes" && <Quotes {...league} onSignIn={() => setSigningIn(true)} />}
         {shown === "admin" && <Admin key={JSON.stringify(league.config)} {...league} />}
       </main>
+      <UpdateBanner />
       <nav className="tabs">
         {tabs.map(([k, label]) => (
           <button key={k} className={`${shown === k ? "on" : ""} ${k === "admin" ? "gear" : ""}`} onClick={() => go(k)}
